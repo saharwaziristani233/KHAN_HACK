@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ultimate Cinematic Alert</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&display=swap" rel="stylesheet">
+<style>
+body {
+    margin: 0;
+    font-family: 'Orbitron', sans-serif;
+    background: black;
+    color: #ff4c4c;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    text-align: center;
+    overflow: hidden;
+    transition: background 0.2s;
+}
+
+.container {
+    background: #111;
+    border-radius: 25px;
+    padding: 30px;
+    width: 90%;
+    max-width: 420px;
+    box-shadow: 0 0 40px #ff4c4c;
+    animation: glow 1.5s infinite alternate;
+}
+
+@keyframes glow {
+    0% { box-shadow: 0 0 20px #ff4c4c; }
+    100% { box-shadow: 0 0 60px #ff0000; }
+}
+
+h1 { font-size: 30px; margin-bottom: 10px; }
+h2 { font-size: 20px; margin: 10px 0; }
+
+.warning {
+    font-size: 70px;
+    animation: shake 0.5s infinite, pulse 1s infinite;
+}
+
+@keyframes shake {
+    0% { transform: translate(0,0); }
+    25% { transform: translate(5px,0); }
+    50% { transform: translate(-5px,0); }
+    75% { transform: translate(5px,0); }
+    100% { transform: translate(0,0); }
+}
+
+@keyframes pulse {
+    0% {opacity: 0.4;}
+    50% {opacity: 1;}
+    100% {opacity: 0.4;}
+}
+
+.progress {
+    width: 100%;
+    background: #333;
+    border-radius: 10px;
+    margin-top: 15px;
+    overflow: hidden;
+}
+
+.bar {
+    width: 0%;
+    height: 14px;
+    background: #00ffcc;
+    border-radius: 10px;
+    transition: width 0.5s;
+}
+
+.fingerprint {
+    font-size: 50px;
+    margin-top: 15px;
+    animation: pulse 1s infinite;
+}
+
+.popup {
+    display: none;
+    position: fixed;
+    bottom: 20px;
+    background: #222;
+    color: white;
+    padding: 15px;
+    border-radius: 15px;
+    width: 90%;
+    max-width: 300px;
+    box-shadow: 0 0 20px #00ffcc;
+}
+
+#final {
+    display: none;
+    color: #00ff99;
+    font-size: 22px;
+    margin-top: 20px;
+    font-weight: bold;
+}
+
+.flashRed {
+    animation: flashRed 0.3s infinite;
+}
+
+@keyframes flashRed {
+    0% { background: black; }
+    50% { background: red; }
+    100% { background: black; }
+}
+
+#dataPercent {
+    font-size: 18px;
+    margin-top: 10px;
+    color: #00ffff;
+}
+
+#errorMsg {
+    color: #ff0000;
+    font-size: 16px;
+    margin-top: 8px;
+    font-weight: bold;
+    display: none;
+    animation: flicker 0.1s infinite;
+}
+
+@keyframes flicker {
+    0% { opacity: 0.3; }
+    50% { opacity: 1; }
+    100% { opacity: 0.3; }
+}
+</style>
+</head>
+<body>
+
+<div class="container" id="mainContainer">
+    <div class="warning">⚠️</div>
+    <h1>Bostan Khan</h1>
+    <h2>System Alert!</h2>
+    <p>Detecting unusual activity...</p>
+    <p id="msg">Initializing...</p>
+
+    <div class="progress">
+        <div class="bar" id="bar"></div>
+    </div>
+
+    <p id="dataPercent">Data Hacked: 0%</p>
+    <div class="fingerprint">🔐</div>
+    <p id="countdown"></p>
+    <p id="errorMsg">SYSTEM ERROR! 🔴</p>
+
+    <div id="final">
+        <h2>😂 GOT YOU!</h2>
+        <p>یہ سب صرف ایک مزاحیہ پرینک تھا 😄</p>
+        <p>Relax! کچھ بھی ہیک نہیں ہوا 👍</p>
+    </div>
+</div>
+
+<div class="popup" id="popup">
+📷 Allow Camera Access?
+<br><br>
+<button onclick="accept()">Allow</button>
+<button onclick="deny()">Deny</button>
+</div>
+
+<audio id="beep" src="https://www.soundjay.com/button/beep-07.wav"></audio>
+<audio id="alert1" src="https://www.soundjay.com/button/beep-09.wav"></audio>
+<audio id="alert2" src="https://www.soundjay.com/button/beep-10.wav"></audio>
+
+<script>
+let steps = [
+    "Connecting to server...",
+    "Scanning device...",
+    "Fingerprint verification...",
+    "Uploading Data..."
+];
+
+let i = 0;
+let progress = 0;
+let dataPercent = 0;
+let msg = document.getElementById("msg");
+let bar = document.getElementById("bar");
+let container = document.getElementById("mainContainer");
+let beep = document.getElementById("beep");
+let alert1 = document.getElementById("alert1");
+let alert2 = document.getElementById("alert2");
+let percentDisplay = document.getElementById("dataPercent");
+let errorMsg = document.getElementById("errorMsg");
+let countdown = document.getElementById("countdown");
+
+let interval = setInterval(() => {
+    beep.play();
+    if(navigator.vibrate){ navigator.vibrate(200); }
+
+    msg.innerHTML = steps[i];
+    i++;
+
+    progress += 25;
+    bar.style.width = progress + "%";
+
+    dataPercent += 25;
+    if(dataPercent > 100) dataPercent = 100;
+    percentDisplay.innerHTML = "Data Hacked: " + dataPercent + "%";
+
+    if(progress === 50){ alert1.play(); container.style.transform = "translateX(-5px)"; setTimeout(()=>{container.style.transform="translateX(5px)";},100); setTimeout(()=>{container.style.transform="translateX(0)";},200); errorMsg.style.display="block";}
+    if(progress === 75){ alert2.play(); container.style.transform = "translateX(5px)"; setTimeout(()=>{container.style.transform="translateX(-5px)";},100); setTimeout(()=>{container.style.transform="translateX(0)";},200); errorMsg.style.display="block";}
+
+    if(i === 3){
+        document.getElementById("popup").style.display = "block";
+    }
+
+    if(i >= steps.length){
+        clearInterval(interval);
+
+        container.classList.add("flashRed");
+
+        let seconds = 5;
+        let countInterval = setInterval(() => {
+            countdown.innerHTML = "System override in " + seconds + "s";
+            seconds--;
+            if(seconds < 0){
+                clearInterval(countInterval);
+                container.classList.remove("flashRed");
+                msg.style.display = "none";
+                countdown.style.display = "none";
+                percentDisplay.style.display = "none";
+                errorMsg.style.display = "none";
+                document.getElementById("final").style.display = "block";
+            }
+        }, 1000);
+    }
+}, 1500);
+
+function accept(){ alert("😂 یہ صرف مزاح تھا!"); }
+function deny(){ alert("😄 ڈر گئے؟ یہ prank تھا!"); }
+</script>
+
+</body>
+</html>
